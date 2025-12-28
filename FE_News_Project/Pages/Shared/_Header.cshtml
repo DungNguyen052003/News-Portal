@@ -1,0 +1,142 @@
+@using FE_News_Project.Services
+@inject AuthService AuthService
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" href="/">
+            <i class="fab fa-facebook me-1"></i> PRN232 News
+        </a>
+        
+        <form class="d-none d-md-flex me-auto ms-3" role="search" method="get" action="/">
+            <div class="input-group">
+                <button class="btn" type="submit"><i class="fas fa-search"></i></button>
+                <input class="form-control" type="search" name="searchTerm" placeholder="Tìm kiếm bài viết..." aria-label="Search" value="@Context.Request.Query["searchTerm"]">
+            </div>
+        </form>
+        
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        
+        <div class="collapse navbar-collapse" id="navbarSupportedContent">
+            <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link @(ViewContext.RouteData.Values["Page"]?.ToString() == "/Index" ? "active" : "")" asp-page="/Index" title="Trang chủ">
+                        <i class="fas fa-home fa-lg"></i>
+                    </a>
+                </li>
+                
+                @if (AuthService.IsAuthenticated())
+                {
+                    @if (AuthService.CanCreatePost())
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link @(ViewContext.RouteData.Values["Page"]?.ToString() == "/Posts/MyPosts" ? "active" : "")" asp-page="/Posts/MyPosts" title="Bài viết của tôi">
+                                <i class="fas fa-file-alt fa-lg"></i>
+                            </a>
+                        </li>
+                        
+                        <li class="nav-item">
+                            <a class="nav-link @(ViewContext.RouteData.Values["Page"]?.ToString() == "/Posts/Create" ? "active" : "")" asp-page="/Posts/Create" title="Đăng bài viết">
+                                <i class="fas fa-plus-circle fa-lg"></i>
+                            </a>
+                        </li>
+                    }
+                    
+                    @if (AuthService.IsInRole("Admin"))
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link @(ViewContext.RouteData.Values["Page"]?.ToString()?.StartsWith("/Admin") == true ? "active" : "")" asp-page="/Admin/Users/Index" title="Quản trị người dùng">
+                                <i class="fas fa-users fa-lg"></i>
+                            </a>
+                        </li>
+                    }
+                }
+                
+                <li class="nav-item d-md-none">
+                    <a class="nav-link" data-bs-toggle="collapse" href="#sidebarMobile" role="button">
+                        <i class="fas fa-filter me-1"></i> Bộ lọc
+                    </a>
+                </li>
+            </ul>
+            
+            <ul class="navbar-nav ms-auto">
+                @if (AuthService.IsAuthenticated())
+                {
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle rounded-circle bg-light text-dark d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-user"></i>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
+                            <li>
+                                <span class="dropdown-item-text fw-bold">@AuthService.GetUserName()</span>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            @if (AuthService.CanCreatePost())
+                            {
+                                <li>
+                                    <a class="dropdown-item" asp-page="/Posts/MyPosts">
+                                        <i class="fas fa-file-alt me-2"></i>Bài viết của tôi
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" asp-page="/Posts/Create">
+                                        <i class="fas fa-plus me-2"></i>Đăng bài viết mới
+                                    </a>
+                                </li>
+                            }
+                            <li><a class="dropdown-item" asp-page="/Account/Profile"><i class="fas fa-user me-2"></i>Hồ sơ</a></li>
+                            
+                            @if (AuthService.IsInRole("Admin"))
+                            {
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <a class="dropdown-item" asp-page="/Admin/Users/Index">
+                                        <i class="fas fa-users me-2"></i>Quản lý người dùng
+                                    </a>
+                                </li>
+                            }
+                            
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form method="post" asp-page="/Account/Logout" asp-page-handler="Logout">
+                                    <button type="submit" class="dropdown-item"><i class="fas fa-sign-out-alt me-2"></i>Đăng xuất</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                }
+                else
+                {
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewContext.RouteData.Values["Page"]?.ToString() == "/Account/Login" ? "active" : "")" asp-page="/Account/Login">
+                            <i class="fas fa-sign-in-alt me-1"></i> Đăng nhập
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewContext.RouteData.Values["Page"]?.ToString() == "/Account/Register" ? "active" : "")" asp-page="/Account/Register">
+                            <i class="fas fa-user-plus me-1"></i> Đăng ký
+                        </a>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Mobile search (chỉ hiển thị trên thiết bị di động) -->
+<div class="d-block d-md-none bg-white py-2 px-3">
+    <form role="search" method="get" action="/">
+        <div class="input-group">
+            <button class="btn" type="submit"><i class="fas fa-search"></i></button>
+            <input class="form-control" type="search" name="searchTerm" placeholder="Tìm kiếm bài viết..." aria-label="Search" value="@Context.Request.Query["searchTerm"]">
+        </div>
+    </form>
+</div>
+
+<!-- Sidebar Mobile (chỉ hiển thị trên thiết bị di động) -->
+<div class="collapse" id="sidebarMobile">
+    <div class="bg-light p-3 d-block d-md-none">
+        <partial name="_Sidebar" />
+    </div>
+</div> 

@@ -1,0 +1,528 @@
+/* Biến */
+:root {
+    --primary-color: #1877f2; /* Facebook blue */
+    --secondary-color: #6c757d;
+    --dark-color: #18191a; /* Facebook dark mode background */
+    --light-color: #f0f2f5; /* Facebook light background */
+    --danger-color: #dc3545;
+    --success-color: #42b72a; /* Facebook green */
+    --header-height: 56px;
+    --sidebar-width: 280px;
+}
+
+/* Cơ bản */
+html {
+    position: relative;
+    min-height: 100%;
+    height: 100%;
+    font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+body {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--light-color);
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    margin-bottom: 60px;
+}
+
+.main-container {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 100%;
+}
+
+.content-container {
+    flex: 1 0 auto;
+    display: flex;
+    margin-top: var(--header-height); /* Để content không bị header đè */
+    justify-content: center; /* Căn giữa nội dung */
+    width: 100%;
+    max-width: 1400px; /* Giới hạn chiều rộng tối đa */
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Header */
+header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1030;
+}
+
+.navbar {
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    background-color: white !important;
+    height: var(--header-height);
+    padding: 0;
+}
+
+.navbar-brand {
+    font-weight: 700;
+    font-size: 1.5rem;
+    color: var(--primary-color) !important;
+}
+
+.navbar .nav-link {
+    font-weight: 500;
+    padding: 0.5rem 1rem;
+    transition: all 0.2s;
+    color: #65676b !important;
+}
+
+.navbar .nav-link:hover {
+    color: var(--primary-color) !important;
+}
+
+.navbar .nav-link.active {
+    color: var(--primary-color) !important;
+    border-bottom: 3px solid var(--primary-color);
+}
+
+.navbar .dropdown-menu {
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    border: none;
+}
+
+.navbar .dropdown-item {
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+}
+
+.navbar .dropdown-item:hover {
+    background-color: var(--light-color);
+}
+
+.navbar .dropdown-item-text {
+    padding: 0.5rem 1rem;
+}
+
+/* Search bar */
+.navbar .form-control {
+    background-color: var(--light-color);
+    border-radius: 20px;
+    border: none;
+    padding-left: 2.5rem;
+}
+
+.navbar .input-group {
+    position: relative;
+}
+
+.navbar .input-group .btn {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    z-index: 10;
+    background: transparent;
+    border: none;
+    color: #65676b;
+}
+
+/* Sidebar */
+.sidebar {
+    position: sticky;
+    top: var(--header-height);
+    height: calc(100vh - var(--header-height));
+    width: var(--sidebar-width);
+    padding-top: 20px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    background-color: #fff;
+    z-index: 1020;
+    transition: all 0.3s ease;
+}
+
+.sidebar-sticky {
+    padding: 0 8px;
+}
+
+.sidebar .card {
+    border-radius: 8px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+    transition: none;
+}
+
+.sidebar .card:hover {
+    transform: none;
+}
+
+.sidebar .card-header {
+    font-weight: 600;
+    border-bottom: none;
+    padding: 12px 16px;
+    background-color: white;
+}
+
+.sidebar .card-header .btn-link {
+    text-decoration: none;
+}
+
+.sidebar .nav-link {
+    color: #050505;
+    padding: 8px 12px;
+    border-radius: 8px;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    font-weight: 500;
+}
+
+.sidebar .nav-link i {
+    margin-right: 10px;
+    width: 24px;
+    text-align: center;
+    font-size: 1.1rem;
+}
+
+.sidebar .nav-link:hover {
+    background-color: var(--light-color);
+}
+
+.sidebar .nav-link.active {
+    background-color: rgba(24, 119, 242, 0.1);
+    color: var(--primary-color);
+    font-weight: 600;
+}
+
+/* Tag cloud */
+.tag-cloud {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.tag-cloud .badge {
+    background-color: #e4e6eb;
+    color: #050505;
+    font-weight: 500;
+    padding: 6px 12px;
+    margin: 4px;
+    border-radius: 16px;
+    transition: all 0.2s;
+}
+
+.tag-cloud .badge:hover {
+    background-color: #d8dadf;
+    color: #050505;
+}
+
+/* Tag checkboxes */
+.form-check-inline {
+    margin-right: 0;
+}
+
+.tag-checkbox:checked + label {
+    color: var(--primary-color);
+    font-weight: 600;
+}
+
+/* Main content */
+.main-content {
+    flex: 1;
+    padding: 20px;
+    overflow-x: hidden;
+    max-width: calc(100% - var(--sidebar-width)); /* Đảm bảo nội dung không vượt quá chiều rộng */
+}
+
+/* Khi không có sidebar */
+.main-content.w-100 {
+    margin: 0 auto; /* Căn giữa khi không có sidebar */
+    max-width: 1140px; /* Giới hạn chiều rộng tối đa */
+    padding: 20px;
+}
+
+/* Cards - Post style */
+.card {
+    border-radius: 8px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+    transition: all 0.2s;
+    border: none;
+}
+
+.card:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    transform: translateY(-2px);
+}
+
+.card-title {
+    font-weight: 600;
+    font-size: 1.1rem;
+    margin-bottom: 8px;
+}
+
+.card-img-top {
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    height: 200px;
+    object-fit: cover;
+}
+
+.card-img {
+    width: 100%;
+    object-fit: cover;
+}
+
+.card-body {
+    padding: 12px 16px;
+}
+
+.card-footer {
+    background-color: white;
+    padding: 12px 16px;
+    border-top: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+/* Badges */
+.badge {
+    font-weight: 500;
+    padding: 4px 8px;
+    border-radius: 12px;
+}
+
+.badge.bg-primary {
+    background-color: var(--primary-color) !important;
+}
+
+.badge.bg-secondary {
+    background-color: #e4e6eb !important;
+    color: #050505;
+}
+
+/* Buttons */
+.btn-primary {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    border-radius: 6px;
+    font-weight: 500;
+}
+
+.btn-primary:hover {
+    background-color: #166fe5;
+    border-color: #166fe5;
+}
+
+.btn-outline-primary {
+    color: var(--primary-color);
+    border-color: var(--primary-color);
+    border-radius: 6px;
+    font-weight: 500;
+}
+
+.btn-outline-primary:hover {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+/* Alerts */
+.alert {
+    border-radius: 8px;
+    border: none;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+    margin-bottom: 16px;
+}
+
+/* Post meta */
+.post-meta {
+    font-size: 0.9rem;
+    color: #65676b;
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+    .sidebar {
+        width: 240px;
+    }
+    
+    .main-content {
+        max-width: calc(100% - 240px);
+    }
+}
+
+@media (max-width: 768px) {
+    .sidebar {
+        transform: translateX(-100%);
+        width: 280px;
+    }
+    
+    .sidebar.show {
+        transform: translateX(0);
+    }
+    
+    .main-content {
+        max-width: 100%;
+    }
+    
+    .content-container {
+        flex-direction: column;
+    }
+    
+    .main-content.w-100 {
+        width: 100% !important;
+        padding: 15px;
+    }
+}
+
+/* Mobile sidebar */
+#sidebarMobile {
+    position: fixed;
+    top: var(--header-height);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1025;
+    background-color: rgba(0, 0, 0, 0.5);
+}
+
+#sidebarMobile .bg-light {
+    height: 100%;
+    width: 280px;
+    overflow-y: auto;
+}
+
+/* Create Post Card */
+.create-post-card {
+    background-color: white;
+    border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+    padding: 12px;
+    margin-bottom: 16px;
+}
+
+.create-post-card .input-group {
+    background-color: var(--light-color);
+    border-radius: 20px;
+    padding: 8px 16px;
+    cursor: pointer;
+}
+
+.create-post-card .input-group:hover {
+    background-color: #e4e6eb;
+}
+
+/* Post actions */
+.post-actions {
+    display: flex;
+    justify-content: space-around;
+    border-top: 1px solid #e4e6eb;
+    margin-top: 12px;
+    padding-top: 8px;
+}
+
+.post-actions .btn {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: #65676b;
+    font-weight: 500;
+    border-radius: 4px;
+    padding: 6px 0;
+}
+
+.post-actions .btn:hover {
+    background-color: var(--light-color);
+}
+
+.post-actions .btn i {
+    margin-right: 6px;
+}
+
+/* Collapsible sections */
+.collapse-toggle {
+    cursor: pointer;
+}
+
+.collapse-toggle .fa-chevron-down {
+    transition: transform 0.3s ease;
+}
+
+.collapse-toggle[aria-expanded="true"] .fa-chevron-down {
+    transform: rotate(180deg);
+}
+
+/* Hide footer */
+.footer {
+    display: none;
+} 
+
+/* Comment styles */
+.comment {
+    border-radius: 0.5rem;
+    background-color: #f8f9fa;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.comment.reply {
+    margin-left: 3rem;
+    background-color: #f1f3f5;
+    border-left: 3px solid #dee2e6;
+}
+
+.comment-actions {
+    margin-top: 0.5rem;
+}
+
+.comment-actions button {
+    color: #6c757d;
+    text-decoration: none;
+}
+
+.comment-actions button:hover {
+    color: #495057;
+    text-decoration: underline;
+}
+
+.comment-actions .delete-btn:hover {
+    color: #dc3545;
+}
+
+/* Like button styles */
+.btn-outline-primary.liked {
+    background-color: #e6f2ff;
+    border-color: #0d6efd;
+    color: #0d6efd;
+}
+
+/* Responsive fixes for comments */
+@media (max-width: 576px) {
+    .comment.reply {
+        margin-left: 1.5rem;
+    }
+}
+
+/* Căn giữa container */
+.container {
+    margin-left: auto;
+    margin-right: auto;
+    max-width: 1140px;
+    width: 100%;
+    padding-right: 15px;
+    padding-left: 15px;
+} 
+
+/* Container fluid căn giữa */
+.container-fluid {
+    width: 100%;
+    max-width: 1400px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-right: 15px;
+    padding-left: 15px;
+} 

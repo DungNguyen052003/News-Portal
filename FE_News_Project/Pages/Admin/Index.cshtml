@@ -1,0 +1,73 @@
+@page
+@model FE_News_Project.Pages.Admin.IndexModel
+@{
+    ViewData["Title"] = "Bảng điều khiển quản trị";
+}
+
+<div class="container mt-4">
+    <h2>Bảng điều khiển quản trị</h2>
+
+    <div class="row mt-4">
+        <div class="col-md-4 mb-4">
+            <div class="card border-primary h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-users me-2"></i>Quản lý người dùng</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Quản lý tài khoản người dùng, phân quyền và kích hoạt/vô hiệu hóa tài khoản.</p>
+                    <a asp-page="/Admin/Users/Index" class="btn btn-outline-primary">Truy cập <i class="fas fa-arrow-right ms-1"></i></a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card border-success h-100">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-list me-2"></i>Quản lý danh mục</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Thêm, sửa, xóa các danh mục tin tức trên hệ thống.</p>
+                    <a asp-page="/Admin/Categories/Index" class="btn btn-outline-success">Truy cập <i class="fas fa-arrow-right ms-1"></i></a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card border-info h-100">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-tags me-2"></i>Quản lý thẻ</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Thêm, sửa, xóa các thẻ (tag) gắn với bài viết.</p>
+                    <a asp-page="/Admin/Tags/Index" class="btn btn-outline-info">Truy cập <i class="fas fa-arrow-right ms-1"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-2">
+        <div class="col-md-6 mb-4">
+            <div class="card border-warning h-100">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="fas fa-newspaper me-2"></i>Quản lý bài viết</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Xem, kiểm duyệt và quản lý tất cả bài viết trên hệ thống.</p>
+                    <a href="/" class="btn btn-outline-warning">Truy cập <i class="fas fa-arrow-right ms-1"></i></a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card border-danger h-100">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Thống kê</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Xem thống kê hoạt động của hệ thống, người dùng và bài viết.</p>
+                    <button class="btn btn-outline-danger" disabled>Đang phát triển <i class="fas fa-tools ms-1"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div> 

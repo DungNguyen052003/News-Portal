@@ -1,0 +1,87 @@
+@page
+@model FE_News_Project.Pages.Account.RegisterModel
+@{
+    ViewData["Title"] = "Đăng ký";
+    ViewData["ShowSidebar"] = false;
+}
+
+<div class="container mt-5">
+    <div class="row align-items-center">
+        <div class="col-lg-6 mb-4 mb-lg-0">
+            <div class="text-center text-lg-start">
+                <h1 class="text-primary mb-4" style="font-size: 3.5rem; font-weight: 700;">PRN232 News</h1>
+                <p class="lead mb-0" style="font-size: 1.5rem; color: #1c1e21;">
+                    Tạo tài khoản để kết nối với tin tức, chia sẻ những gì bạn quan tâm và theo dõi những chủ đề bạn yêu thích.
+                </p>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card border-0 shadow rounded-lg">
+                <div class="card-body p-4 p-md-5">
+                    <h2 class="mb-4 text-center">Đăng ký</h2>
+                    
+                    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="fas fa-exclamation-circle me-2"></i> @Model.ErrorMessage
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+                    <form method="post">
+                        <div class="row mb-3">
+                            <div class="col-md-6 mb-3 mb-md-0">
+                                <input asp-for="Input.FirstName" class="form-control form-control-lg" placeholder="Họ" />
+                                <span asp-validation-for="Input.FirstName" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <input asp-for="Input.LastName" class="form-control form-control-lg" placeholder="Tên" />
+                                <span asp-validation-for="Input.LastName" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <input asp-for="Input.Email" class="form-control form-control-lg" placeholder="Email" />
+                            <span asp-validation-for="Input.Email" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <input asp-for="Input.Password" class="form-control form-control-lg" placeholder="Mật khẩu mới" />
+                            <span asp-validation-for="Input.Password" class="text-danger"></span>
+                        </div>
+                        <div class="mb-4">
+                            <input asp-for="Input.ConfirmPassword" class="form-control form-control-lg" placeholder="Nhập lại mật khẩu" />
+                            <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+                        </div>
+                        
+                        <p class="text-muted small mb-4">
+                            Bằng cách nhấp vào Đăng ký, bạn đồng ý với Điều khoản, Chính sách dữ liệu và Chính sách cookie của chúng tôi.
+                        </p>
+                        
+                        <div class="d-grid gap-2 mb-3">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                Đăng ký
+                            </button>
+                        </div>
+                    </form>
+
+                    <hr class="my-4">
+
+                    <div class="text-center">
+                        <p>Đã có tài khoản?</p>
+                        <a asp-page="./Login" class="btn btn-primary btn-lg px-5">
+                            Đăng nhập
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <style>
+        body {
+            background-color: #f0f2f5;
+        }
+    </style>
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+} 

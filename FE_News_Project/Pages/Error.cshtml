@@ -1,0 +1,21 @@
+@page
+@model FE_News_Project.Pages.ErrorModel
+@{
+    ViewData["Title"] = "Lỗi";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Lỗi</h1>
+    <p>Đã xảy ra lỗi khi xử lý yêu cầu của bạn.</p>
+
+    @if (Model.ShowRequestId)
+    {
+        <p>
+            <strong>Request ID:</strong> <code>@Model.RequestId</code>
+        </p>
+    }
+
+    <div class="mt-4">
+        <a href="/" class="btn btn-primary">Quay về trang chủ</a>
+    </div>
+</div> 

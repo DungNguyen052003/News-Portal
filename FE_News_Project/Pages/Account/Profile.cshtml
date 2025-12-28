@@ -1,0 +1,189 @@
+@page
+@model FE_News_Project.Pages.Account.ProfileModel
+@{
+    ViewData["Title"] = "Thông tin cá nhân";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-user-edit me-2"></i>Thông tin cá nhân
+                    </h4>
+                </div>
+                <div class="card-body">
+                    @if (!string.IsNullOrEmpty(Model.SuccessMessage))
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            <i class="fas fa-check-circle me-2"></i>@Model.SuccessMessage
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="fas fa-exclamation-circle me-2"></i>@Model.ErrorMessage
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+                    <form method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        <!-- Email (chỉ hiển thị, không cho phép chỉnh sửa) -->
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <i class="fas fa-envelope me-2"></i>Email
+                            </label>
+                            <input type="email" class="form-control" value="@Model.Profile.Email" readonly style="background-color: #f8f9fa;">
+                            <div class="form-text">Email không thể thay đổi.</div>
+                        </div>
+
+                        <!-- Username -->
+                        <div class="mb-3">
+                            <label asp-for="Profile.UserName" class="form-label">
+                                <i class="fas fa-user me-2"></i>Tên người dùng
+                            </label>
+                            <input asp-for="Profile.UserName" class="form-control" placeholder="Nhập tên người dùng mới">
+                            <span asp-validation-for="Profile.UserName" class="text-danger"></span>
+                        </div>
+
+                        <!-- Roles (chỉ hiển thị) -->
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <i class="fas fa-tags me-2"></i>Vai trò
+                            </label>
+                            <div class="p-2 bg-light rounded">
+                                @if (Model.Profile.Roles != null && Model.Profile.Roles.Any())
+                                {
+                                    @foreach (var role in Model.Profile.Roles)
+                                    {
+                                        <span class="badge bg-secondary me-1">@role</span>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Không có vai trò</span>
+                                }
+                            </div>
+                        </div>
+
+                        <hr>
+
+                        <!-- Phần đổi mật khẩu -->
+                        <h6 class="text-muted mb-3">
+                            <i class="fas fa-lock me-2"></i>Đổi mật khẩu (tùy chọn)
+                        </h6>
+
+                        <!-- New Password -->
+                        <div class="mb-3">
+                            <label asp-for="Profile.NewPassword" class="form-label">
+                                <i class="fas fa-key me-2"></i>Mật khẩu mới
+                            </label>
+                            <input asp-for="Profile.NewPassword" class="form-control" placeholder="Để trống nếu không muốn đổi mật khẩu">
+                            <span asp-validation-for="Profile.NewPassword" class="text-danger"></span>
+                            <div class="form-text">Mật khẩu phải có ít nhất 6 ký tự.</div>
+                        </div>
+
+                        <!-- Confirm New Password -->
+                        <div class="mb-3">
+                            <label asp-for="Profile.ConfirmNewPassword" class="form-label">
+                                <i class="fas fa-key me-2"></i>Xác nhận mật khẩu mới
+                            </label>
+                            <input asp-for="Profile.ConfirmNewPassword" class="form-control" placeholder="Nhập lại mật khẩu mới">
+                            <span asp-validation-for="Profile.ConfirmNewPassword" class="text-danger"></span>
+                        </div>
+
+                        <!-- Hidden fields -->
+                        <input type="hidden" asp-for="Profile.Id">
+                        <input type="hidden" asp-for="Profile.Email">
+
+                        <!-- Buttons -->
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a asp-page="/Index" class="btn btn-secondary me-md-2">
+                                <i class="fas fa-arrow-left me-1"></i>Quay lại
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-1"></i>Lưu thay đổi
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Thông tin bổ sung -->
+            <div class="card mt-3">
+                <div class="card-body">
+                    <h6 class="card-title">
+                        <i class="fas fa-info-circle me-2"></i>Thông tin quan trọng
+                    </h6>
+                    <ul class="list-unstyled mb-0">
+                        <li><i class="fas fa-check text-success me-2"></i>Tên người dùng có thể thay đổi</li>
+                        <li><i class="fas fa-times text-danger me-2"></i>Email không thể thay đổi</li>
+                        <li><i class="fas fa-lock text-warning me-2"></i>Mật khẩu chỉ đổi khi cần thiết</li>
+                        <li><i class="fas fa-shield-alt text-info me-2"></i>Vai trò do quản trị viên phân quyền</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        $(document).ready(function () {
+            // Xử lý validation cho mật khẩu
+            $("#Profile_NewPassword, #Profile_ConfirmNewPassword").on("blur", function () {
+                validatePasswords();
+            });
+
+            // Xử lý khi form submit
+            $("form").on("submit", function (e) {
+                // Nếu có lỗi trong validatePasswords, ngăn form submit
+                if (!validatePasswords()) {
+                    e.preventDefault();
+                }
+            });
+
+            function validatePasswords() {
+                var newPassword = $("#Profile_NewPassword").val();
+                var confirmPassword = $("#Profile_ConfirmNewPassword").val();
+                var isValid = true;
+
+                // Xóa thông báo lỗi hiện tại
+                $("[data-valmsg-for='Profile.NewPassword']").html("");
+                $("[data-valmsg-for='Profile.ConfirmNewPassword']").html("");
+
+                // Nếu có mật khẩu mới, kiểm tra validation
+                if (newPassword && newPassword.length > 0) {
+                    if (newPassword.length < 6) {
+                        $("[data-valmsg-for='Profile.NewPassword']").html("Mật khẩu phải có ít nhất 6 ký tự");
+                        isValid = false;
+                    }
+
+                    if (newPassword !== confirmPassword) {
+                        $("[data-valmsg-for='Profile.ConfirmNewPassword']").html("Mật khẩu và xác nhận mật khẩu không khớp");
+                        isValid = false;
+                    }
+                }
+
+                // Nếu có xác nhận mật khẩu nhưng không có mật khẩu mới
+                if (confirmPassword && confirmPassword.length > 0 && (!newPassword || newPassword.length === 0)) {
+                    $("[data-valmsg-for='Profile.NewPassword']").html("Vui lòng nhập mật khẩu mới");
+                    isValid = false;
+                }
+
+                return isValid;
+            }
+
+            // Auto-dismiss alerts after 5 seconds
+            setTimeout(function() {
+                $('.alert').alert('close');
+            }, 5000);
+        });
+    </script>
+}

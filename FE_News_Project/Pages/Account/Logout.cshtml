@@ -1,0 +1,33 @@
+@page
+@model FE_News_Project.Pages.Account.LogoutModel
+@{
+    ViewData["Title"] = "Đăng xuất";
+    ViewData["ShowSidebar"] = false;
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="auth-card">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="fas fa-sign-out-alt me-2"></i> Đăng xuất</h4>
+            </div>
+            <div class="card-body text-center">
+                <div class="mb-4">
+                    <i class="fas fa-question-circle text-warning fa-4x mb-3"></i>
+                    <h5>Bạn có chắc chắn muốn đăng xuất không?</h5>
+                    <p class="text-muted">Bạn sẽ cần đăng nhập lại để tiếp tục sử dụng các tính năng của hệ thống.</p>
+                </div>
+                <form method="post" asp-page-handler="Logout">
+                    <div class="d-flex justify-content-center gap-3">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-sign-out-alt me-2"></i> Đăng xuất
+                        </button>
+                        <a asp-page="/Index" class="btn btn-secondary">
+                            <i class="fas fa-times me-2"></i> Hủy
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div> 

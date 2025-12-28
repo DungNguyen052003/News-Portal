@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Test Encoding</title>
+</head>
+<body>
+    <h1>Test Vietnamese Characters Encoding</h1>
+    
+    <h2>Form Submission Test</h2>
+    <form id="formTest" method="post" action="/test">
+        <textarea name="content" placeholder="Nhập tiếng Việt..." rows="3" cols="50">Xin chào, đây là test tiếng Việt với các ký tự đặc biệt: áàảãạăắằẳẵặâấầẩẫậéèẻẽẹêếềểễệíìỉĩịóòỏõọôốồổỗộơớờởỡợúùủũụưứừửữựýỳỷỹỵđ</textarea>
+        <br>
+        <button type="submit">Submit Form</button>
+    </form>
+    
+    <h2>FormData Test</h2>
+    <textarea id="formDataContent" placeholder="Nhập tiếng Việt..." rows="3" cols="50">Xin chào, đây là test tiếng Việt với các ký tự đặc biệt: áàảãạăắằẳẵặâấầẩẫậéèẻẽẹêếềểễệíìỉĩịóòỏõọôốồổỗộơớờởỡợúùủũụưứừửữựýỳỷỹỵđ</textarea>
+    <br>
+    <button onclick="testFormData()">Test FormData</button>
+    
+    <h2>Results</h2>
+    <div id="results"></div>
+    
+    <script>
+        async function testFormData() {
+            const content = document.getElementById('formDataContent').value;
+            const results = document.getElementById('results');
+            
+            console.log('=== ENCODING TEST ===');
+            console.log('Original content:', content);
+            console.log('Content length:', content.length);
+            console.log('UTF-8 bytes:', new TextEncoder().encode(content).length);
+            
+            // Test FormData
+            const formData = new FormData();
+            formData.append('content', content);
+            
+            console.log('FormData entries:');
+            for (let [key, value] of formData.entries()) {
+                console.log(key, ':', value);
+                console.log('Value length:', value.length);
+                console.log('Value UTF-8 bytes:', new TextEncoder().encode(value).length);
+            }
+            
+            // Test JSON
+            const jsonData = JSON.stringify({ content: content });
+            console.log('JSON data:', jsonData);
+            console.log('JSON UTF-8 bytes:', new TextEncoder().encode(jsonData).length);
+            
+            // Display results
+            results.innerHTML = `
+                <h3>FormData Test Results:</h3>
+                <p><strong>Original:</strong> ${content}</p>
+                <p><strong>Length:</strong> ${content.length}</p>
+                <p><strong>UTF-8 Bytes:</strong> ${new TextEncoder().encode(content).length}</p>
+                <p>Check console for detailed logs</p>
+            `;
+        }
+        
+        // Prevent form submission for testing
+        document.getElementById('formTest').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const content = this.querySelector('textarea').value;
+            console.log('Form submission would send:', content);
+            document.getElementById('results').innerHTML = `
+                <h3>Form Submission Test:</h3>
+                <p><strong>Would send:</strong> ${content}</p>
+                <p><strong>Length:</strong> ${content.length}</p>
+                <p><strong>UTF-8 Bytes:</strong> ${new TextEncoder().encode(content).length}</p>
+            `;
+        });
+    </script>
+</body>
+</html>

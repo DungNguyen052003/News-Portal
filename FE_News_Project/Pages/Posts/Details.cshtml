@@ -1,0 +1,848 @@
+@page
+@using FE_News_Project.Helpers
+@model FE_News_Project.Pages.Posts.DetailsModel
+@{
+    ViewData["Title"] = Model.Post?.Title ?? "Chi tiết bài viết";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/post-detail.css" />
+}
+
+<div class="container">
+    @if (Model.Post != null)
+    {
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/">Trang chủ</a></li>
+                <li class="breadcrumb-item"><a href="/?categoryId=@Model.Post.CategoryId">@Model.Post.CategoryName</a></li>
+                <li class="breadcrumb-item active" aria-current="page">@Model.Post.Title</li>
+            </ol>
+        </nav>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body">
+                <h1 class="card-title mb-3">@Model.Post.Title</h1>
+                
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div class="d-flex align-items-center">
+                        <div class="me-3">
+                            <img src="https://ui-avatars.com/api/?name=@Model.Post.AuthorName&background=random" alt="@Model.Post.AuthorName" class="rounded-circle" width="40" height="40">
+                        </div>
+                        <div>
+                            <div class="fw-bold">@Model.Post.AuthorName</div>
+                            <div class="text-muted small">
+                                <i class="far fa-calendar-alt me-1"></i> @Model.Post.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+                                @if (Model.Post.UpdatedAt.HasValue)
+                                {
+                                    <span class="ms-2">
+                                        <i class="fas fa-edit me-1"></i> Cập nhật: @Model.Post.UpdatedAt.Value.ToString("dd/MM/yyyy HH:mm")
+                                    </span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="badge bg-primary">@Model.Post.CategoryName</span>
+                        @foreach (var tag in Model.Post.Tags)
+                        {
+                            <a href="/?tagIds=@tag" class="badge bg-secondary text-decoration-none">@tag.Name</a>
+                        }
+                    </div>
+                </div>
+
+                @if (Model.Post.ImageUrls != null && Model.Post.ImageUrls.Any())
+                {
+                    <div class="mb-4">
+                        @if (Model.Post.ImageUrls.Count == 1)
+                        {
+                            <img src="@Model.Post.ImageUrls.First()" class="img-fluid rounded" alt="@Model.Post.Title">
+                        }
+                        else
+                        {
+                            <div id="postCarousel" class="carousel slide" data-bs-ride="carousel">
+                                <div class="carousel-indicators">
+                                    @for (int i = 0; i < Model.Post.ImageUrls.Count; i++)
+                                    {
+                                        <button type="button" data-bs-target="#postCarousel" data-bs-slide-to="@i" class="@(i == 0 ? "active" : "")" aria-current="@(i == 0 ? "true" : "false")" aria-label="Slide @(i+1)"></button>
+                                    }
+                                </div>
+                                <div class="carousel-inner rounded">
+                                    @for (int i = 0; i < Model.Post.ImageUrls.Count; i++)
+                                    {
+                                        <div class="carousel-item @(i == 0 ? "active" : "")">
+                                            <img src="@Model.Post.ImageUrls[i]" class="d-block w-100" alt="@Model.Post.Title">
+                                        </div>
+                                    }
+                                </div>
+                                @if (Model.Post.ImageUrls.Count > 1)
+                                {
+                                    <button class="carousel-control-prev" type="button" data-bs-target="#postCarousel" data-bs-slide="prev">
+                                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                                        <span class="visually-hidden">Previous</span>
+                                    </button>
+                                    <button class="carousel-control-next" type="button" data-bs-target="#postCarousel" data-bs-slide="next">
+                                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                                        <span class="visually-hidden">Next</span>
+                                    </button>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+
+                <div class="post-content mb-4">
+                    @Html.Raw(Model.Post.Content.Replace("\r\n", "<br />").Replace("\n", "<br />").Replace("\r", "<br />"))
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+                    <div>
+                        @if (Model.AuthService.IsAuthenticated())
+                        {
+                            <button id="likeButton" class="btn btn-outline-primary me-2" onclick="toggleLike()">
+                                <i id="likeIcon" class="@(Model.IsLiked ? "fas" : "far") fa-thumbs-up me-1"></i> 
+                                <span id="likeText">@(Model.IsLiked ? "Đã thích" : "Thích")</span> 
+                                (<span id="likesCount">@Model.Post.LikesCount</span>)
+                            </button>
+                        }
+                        else
+                        {
+                            <button class="btn btn-outline-primary me-2" onclick="requireLogin()">
+                                <i class="far fa-thumbs-up me-1"></i> 
+                                <span>Thích</span> 
+                                (<span>@Model.Post.LikesCount</span>)
+                            </button>
+                        }
+                        <button class="btn btn-outline-secondary" onclick="focusCommentBox()">
+                            <i class="far fa-comment me-1"></i> Bình luận (<span id="commentsCount">@Model.Post.CommentsCount</span>)
+                        </button>
+                    </div>
+                    <div>
+                        @if (Model.AuthService.IsAuthenticated() && Model.AuthService.CanEditPost(Model.Post.AuthorId))
+                        {
+                            <a href="/Posts/Edit?id=@Model.Post.PostId" class="btn btn-warning me-2">
+                                <i class="fas fa-edit me-1"></i> Chỉnh sửa
+                            </a>
+                        }
+                        <a href="/" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-1"></i> Quay lại
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Phần bình luận -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="far fa-comments me-2"></i> Bình luận</h5>
+            </div>
+            <div class="card-body">
+                @if (Model.AuthService.IsAuthenticated())
+                {
+                    <div class="mb-4">
+                        @Html.AntiForgeryToken()
+                        <div class="d-flex mb-3">
+                            <div class="me-3">
+                                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSlRM2-AldpZgaraCXCnO5loktGi0wGiNPydQ&s" alt="@User.Identity.Name" class="rounded-circle" width="40" height="40">
+                            </div>
+                            <div class="flex-grow-1">
+                                <textarea id="commentContent" class="form-control" rows="2" placeholder="Viết bình luận của bạn..."></textarea>
+                                <div class="d-flex justify-content-end mt-2">
+                                    <button id="postCommentBtn" class="btn btn-primary" type="button">
+                                        <i class="far fa-paper-plane me-1"></i> Đăng bình luận
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-info mb-4">
+                        <i class="fas fa-info-circle me-2"></i> Vui lòng <a href="/Account/Login?returnUrl=/Posts/Details?id=@Model.Post.PostId" class="alert-link">đăng nhập</a> để bình luận và thích bài viết.
+                    </div>
+                }
+
+                <div id="commentsContainer">
+                    @if (!Model.RootComments.Any())
+                    {
+                        <div class="text-center py-3">
+                            <p>Chưa có bình luận nào. Hãy là người đầu tiên bình luận!</p>
+                        </div>
+                    }
+                    else
+                    {
+                        @foreach (var comment in Model.RootComments)
+                        {
+                            <div class="comment mb-4" data-comment-id="@comment.CommentId" data-author-id="@comment.AuthorId">
+                                <div class="d-flex">
+                                    <div class="me-3">
+                                        <img src="@(comment.AuthorPicture ?? "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSlRM2-AldpZgaraCXCnO5loktGi0wGiNPydQ&s")" 
+                                             alt="@comment.AuthorName" class="rounded-circle comment-avatar" width="40" height="40">
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <div class="comment-content">
+                                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                                <h6 class="mb-0 comment-author">@comment.AuthorName</h6>
+                                                <small class="text-muted comment-date">@comment.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</small>
+                                            </div>
+                                            <div class="mb-2 comment-text">@Html.Raw(comment.Content.Replace("\r\n", "<br />").Replace("\n", "<br />").Replace("\r", "<br />"))</div>
+                                            <div class="comment-actions">
+                                                @if (Model.AuthService.IsAuthenticated())
+                                                {
+                                                    <button class="btn btn-sm btn-link p-0 me-3 reply-btn">
+                                                        <i class="far fa-comment-dots"></i> Trả lời
+                                                    </button>
+                                                }
+                                                                                                        @if (comment.AuthorId == User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value && Model.AuthService.IsAuthenticated())
+                                                {
+                                                    <button class="btn btn-sm btn-link p-0 me-3 edit-btn">
+                                                        <i class="far fa-edit"></i> Sửa
+                                                    </button>
+                                                }
+                                                @if (Model.AuthService.IsAuthenticated() && Model.AuthService.CanDeleteComment(comment.AuthorId, Model.Post.AuthorId))
+                                                {
+                                                    <button class="btn btn-sm btn-link p-0 text-danger delete-btn">
+                                                        <i class="far fa-trash-alt"></i> Xóa
+                                                    </button>
+                                                }
+                                            </div>
+                                        </div>
+                                        <div class="reply-container mt-3 d-none">
+                                            <textarea class="form-control reply-content" rows="2" placeholder="Viết trả lời của bạn..."></textarea>
+                                            <div class="d-flex justify-content-end mt-2">
+                                                <button class="btn btn-sm btn-secondary me-2 cancel-reply-btn">Hủy</button>
+                                                <button class="btn btn-sm btn-primary post-reply-btn">Trả lời</button>
+                                            </div>
+                                        </div>
+                                        <div class="edit-container mt-3 d-none">
+                                            <textarea class="form-control edit-content" rows="2">@comment.Content</textarea>
+                                            <div class="d-flex justify-content-end mt-2">
+                                                <button class="btn btn-sm btn-secondary me-2 cancel-edit-btn">Hủy</button>
+                                                <button class="btn btn-sm btn-primary save-edit-btn">Lưu</button>
+                                            </div>
+                                        </div>
+                                        <div class="replies-container mt-3 ps-4 border-start border-2 border-primary">
+                                            @if (comment.Replies != null && comment.Replies.Any())
+                                            {
+                                                @await Html.PartialAsync("_CommentReplies", comment.Replies)
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-danger">
+            <h4 class="alert-heading">Không tìm thấy bài viết!</h4>
+            <p>Bài viết này không tồn tại hoặc đã bị xóa.</p>
+            <hr>
+            <p class="mb-0">
+                <a href="/" class="btn btn-primary">
+                    <i class="fas fa-home me-1"></i> Quay về trang chủ
+                </a>
+            </p>
+        </div>
+    }
+</div>
+
+<!-- Template cho bình luận -->
+<template id="commentTemplate">
+    <div class="comment mb-4" data-comment-id="">
+        <div class="d-flex">
+            <div class="me-3">
+                <img src="" alt="" class="rounded-circle comment-avatar" width="40" height="40">
+            </div>
+            <div class="flex-grow-1">
+                <div class="comment-content">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <h6 class="mb-0 comment-author"></h6>
+                        <small class="text-muted comment-date"></small>
+                    </div>
+                    <p class="mb-2 comment-text"></p>
+                    <div class="comment-actions">
+                        <button class="btn btn-sm btn-link p-0 me-3 reply-btn">
+                            <i class="far fa-comment-dots"></i> Trả lời
+                        </button>
+                        <button class="btn btn-sm btn-link p-0 me-3 edit-btn d-none">
+                            <i class="far fa-edit"></i> Sửa
+                        </button>
+                        <button class="btn btn-sm btn-link p-0 text-danger delete-btn d-none">
+                            <i class="far fa-trash-alt"></i> Xóa
+                        </button>
+                    </div>
+                </div>
+                <div class="reply-container mt-3 d-none">
+                    <textarea class="form-control reply-content" rows="2" placeholder="Viết trả lời của bạn..."></textarea>
+                    <div class="d-flex justify-content-end mt-2">
+                        <button class="btn btn-sm btn-secondary me-2 cancel-reply-btn">Hủy</button>
+                        <button class="btn btn-sm btn-primary post-reply-btn">Trả lời</button>
+                    </div>
+                </div>
+                <div class="edit-container mt-3 d-none">
+                    <textarea class="form-control edit-content" rows="2"></textarea>
+                    <div class="d-flex justify-content-end mt-2">
+                        <button class="btn btn-sm btn-secondary me-2 cancel-edit-btn">Hủy</button>
+                        <button class="btn btn-sm btn-primary save-edit-btn">Lưu</button>
+                    </div>
+                </div>
+                <div class="replies-container mt-3">
+                    <!-- Các phản hồi sẽ được hiển thị ở đây -->
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+    <script>
+        // Biến toàn cục
+        const postId = @Model.Post?.PostId;
+        let connection;
+        let isLiked = @(Model.IsLiked ? "true" : "false");
+        let currentUserId = '@(Model.AuthService.GetCurrentUserId() ?? "")';
+        let currentUserName = '@(User.Identity?.Name ?? "")';
+        let currentUserRoles = [@Html.Raw(string.Join(",", Model.UserRoles.Select(r => $"'{r}'")))]
+        let token = '@Model.Token';
+        let isAuthenticated = @(Model.AuthService.IsAuthenticated() ? "true" : "false");
+        let postAuthorId = '@Model.Post?.AuthorId';
+        let processedCommentIds = new Set();
+
+        console.log('🚀 Page initialized with:', {
+            currentUserId,
+            currentUserName, 
+            currentUserRoles,
+            isAuthenticated,
+            postAuthorId,
+            token: token ? 'present' : 'missing'
+        });
+
+        // Hàm yêu cầu đăng nhập
+        function requireLogin() {
+            window.location.href = '/Account/Login?returnUrl=/Posts/Details?id=' + postId;
+        }
+
+        // ===== COMMENT FUNCTIONS =====
+        
+        // Đăng bình luận mới
+        async function postComment() {
+            console.log('💬 Post comment function called');
+            
+            if (!isAuthenticated) {
+                console.log('❌ User not authenticated');
+                requireLogin();
+                return;
+            }
+
+            const contentElement = document.getElementById("commentContent");
+            if (!contentElement) {
+                console.log('❌ Comment content element not found');
+                return;
+            }
+
+            const content = contentElement.value.trim();
+            if (!content) {
+                alert("Vui lòng nhập nội dung bình luận!");
+                return;
+            }
+
+            const postBtn = document.getElementById("postCommentBtn");
+            if (!postBtn) {
+                console.log('❌ Post comment button not found');
+                return;
+            }
+
+            // Disable button
+            const originalText = postBtn.innerHTML;
+            postBtn.disabled = true;
+            postBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Đang đăng...';
+
+            try {
+                console.log('📤 Sending comment:', content);
+                
+                const formData = new FormData();
+                formData.append('PostId', postId.toString());
+                formData.append('Content', content);
+                formData.append('ParentCommentId', '');
+                formData.append('__RequestVerificationToken', document.querySelector('input[name="__RequestVerificationToken"]').value);
+
+                const response = await fetch(window.location.pathname, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+
+                const result = await response.json();
+                console.log('📥 Post comment response:', result);
+                
+                if (result.isSuccess) {
+                    contentElement.value = "";
+                    console.log('✅ Comment posted successfully, reloading page');
+                    window.location.reload();
+                } else {
+                    alert("Lỗi: " + (result.message || 'Không thể đăng bình luận'));
+                }
+            } catch (error) {
+                console.error("❌ Error posting comment:", error);
+                alert("Đã xảy ra lỗi khi đăng bình luận. Vui lòng thử lại sau.");
+            } finally {
+                postBtn.disabled = false;
+                postBtn.innerHTML = originalText;
+            }
+        }
+
+        // Đăng trả lời
+        async function postReply(commentId, content, replyContainer) {
+            console.log('💬 Post reply function called:', { commentId, content });
+            
+            if (!isAuthenticated) {
+                requireLogin();
+                return;
+            }
+
+            if (!content.trim()) {
+                alert("Vui lòng nhập nội dung trả lời!");
+                return;
+            }
+
+            try {
+                const formData = new FormData();
+                formData.append('PostId', postId.toString());
+                formData.append('Content', content.trim());
+                formData.append('ParentCommentId', commentId.toString());
+                formData.append('__RequestVerificationToken', document.querySelector('input[name="__RequestVerificationToken"]').value);
+
+                const response = await fetch(window.location.pathname, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+
+                const result = await response.json();
+                console.log('📥 Post reply response:', result);
+                
+                if (result.isSuccess) {
+                    replyContainer.classList.add('d-none');
+                    const textarea = replyContainer.querySelector('textarea');
+                    if (textarea) textarea.value = '';
+                    console.log('✅ Reply posted successfully, reloading page');
+                    window.location.reload();
+                } else {
+                    alert("Lỗi: " + (result.message || 'Không thể đăng trả lời'));
+                }
+            } catch (error) {
+                console.error("❌ Error posting reply:", error);
+                alert("Đã xảy ra lỗi khi đăng trả lời. Vui lòng thử lại sau.");
+            }
+        }
+
+        // Xóa bình luận
+        async function deleteComment(commentId, commentAuthorId) {
+            console.log('🗑️ Delete comment function called:', { commentId, commentAuthorId });
+            
+            if (!isAuthenticated) {
+                requireLogin();
+                return;
+            }
+            
+            // Kiểm tra quyền xóa
+            if (!canDeleteComment(commentAuthorId)) {
+                alert("Bạn không có quyền xóa bình luận này!");
+                return;
+            }
+
+            if (!confirm("Bạn có chắc chắn muốn xóa bình luận này?")) {
+                return;
+            }
+
+            try {
+                const formData = new FormData();
+                formData.append('CommentId', commentId.toString());
+                formData.append('__RequestVerificationToken', document.querySelector('input[name="__RequestVerificationToken"]').value);
+
+                console.log('📤 Sending delete request for comment:', commentId);
+
+                const response = await fetch(window.location.pathname + '?handler=DeleteComment', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                console.log('📥 Delete response:', data);
+                
+                if (data.isSuccess) {
+                    console.log('✅ Comment deleted successfully, removing from UI');
+                    removeCommentFromUI(commentId);
+                } else {
+                    alert("Lỗi: " + (data.message || "Không thể xóa bình luận"));
+                }
+            } catch (error) {
+                console.error("❌ Error deleting comment:", error);
+                alert("Đã xảy ra lỗi khi xóa bình luận. Vui lòng thử lại sau.");
+            }
+        }
+
+        // Kiểm tra quyền xóa comment
+        function canDeleteComment(commentAuthorId) {
+            if (!isAuthenticated || !commentAuthorId) {
+                return false;
+            }
+            
+            // Admin hoặc Manager có thể xóa mọi comment
+            if (currentUserRoles.includes('Admin') || currentUserRoles.includes('Manager')) {
+                return true;
+            }
+            
+            // Author của post có thể xóa comment trong bài của mình
+            if (currentUserId === postAuthorId) {
+                return true;
+            }
+            
+            // Author của comment có thể xóa comment của mình
+            if (currentUserId === commentAuthorId) {
+                return true;
+            }
+            
+            return false;
+        }
+
+        // Xóa comment khỏi UI
+        function removeCommentFromUI(commentId) {
+            const commentElement = document.querySelector(`.comment[data-comment-id="${commentId}"]`);
+            if (commentElement) {
+                commentElement.remove();
+                console.log(`✅ Comment ${commentId} removed from UI`);
+                
+                // Cập nhật số lượng comments
+                updateCommentsCount(-1);
+            }
+        }
+
+        // Cập nhật số lượng comments
+        function updateCommentsCount(delta) {
+            const countElement = document.querySelector('.comments-count');
+            if (countElement) {
+                const currentCount = parseInt(countElement.textContent) || 0;
+                const newCount = Math.max(0, currentCount + delta);
+                countElement.textContent = newCount;
+            }
+        }
+
+        // ===== EVENT HANDLERS =====
+        
+        // Gắn event handlers cho một comment
+        function attachCommentEventHandlers(commentElement) {
+            if (!commentElement) return;
+            
+            const commentId = commentElement.dataset.commentId;
+            const authorId = commentElement.dataset.authorId;
+            
+            console.log(`🔧 Attaching handlers for comment ${commentId}`);
+
+            // Reply button
+            const replyBtn = commentElement.querySelector('.reply-btn');
+            if (replyBtn && !replyBtn.hasAttribute('data-handler-attached')) {
+                replyBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    console.log(`💬 Reply clicked for comment ${commentId}`);
+                    
+                    if (!isAuthenticated) {
+                        requireLogin();
+                        return;
+                    }
+                    
+                    const replyContainer = commentElement.querySelector('.reply-container');
+                    if (replyContainer) {
+                        replyContainer.classList.remove('d-none');
+                        const textarea = replyContainer.querySelector('textarea');
+                        if (textarea) textarea.focus();
+                    }
+                });
+                replyBtn.setAttribute('data-handler-attached', 'true');
+            }
+
+            // Cancel reply button
+            const cancelReplyBtn = commentElement.querySelector('.cancel-reply-btn');
+            if (cancelReplyBtn && !cancelReplyBtn.hasAttribute('data-handler-attached')) {
+                cancelReplyBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    console.log(`❌ Cancel reply clicked for comment ${commentId}`);
+                    
+                    const replyContainer = commentElement.querySelector('.reply-container');
+                    if (replyContainer) {
+                        replyContainer.classList.add('d-none');
+                        const textarea = replyContainer.querySelector('textarea');
+                        if (textarea) textarea.value = '';
+                    }
+                });
+                cancelReplyBtn.setAttribute('data-handler-attached', 'true');
+            }
+
+            // Post reply button
+            const postReplyBtn = commentElement.querySelector('.post-reply-btn');
+            if (postReplyBtn && !postReplyBtn.hasAttribute('data-handler-attached')) {
+                postReplyBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    console.log(`� Post reply clicked for comment ${commentId}`);
+                    
+                    const replyContainer = commentElement.querySelector('.reply-container');
+                    const textarea = replyContainer ? replyContainer.querySelector('textarea') : null;
+                    if (textarea) {
+                        const content = textarea.value.trim();
+                        if (content) {
+                            postReply(commentId, content, replyContainer);
+                        }
+                    }
+                });
+                postReplyBtn.setAttribute('data-handler-attached', 'true');
+            }
+
+            // Delete button
+            const deleteBtn = commentElement.querySelector('.delete-btn');
+            if (deleteBtn && !deleteBtn.hasAttribute('data-handler-attached')) {
+                deleteBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    console.log(`🗑️ Delete clicked for comment ${commentId}, author ${authorId}`);
+                    deleteComment(commentId, authorId);
+                });
+                deleteBtn.setAttribute('data-handler-attached', 'true');
+            }
+
+            console.log(`✅ Handlers attached for comment ${commentId}`);
+        }
+
+        // Khởi tạo tất cả event handlers
+        function initializeAllEventHandlers() {
+            console.log('🔧 Initializing all event handlers...');
+            
+            // Main comment form
+            const postCommentBtn = document.getElementById("postCommentBtn");
+            if (postCommentBtn && !postCommentBtn.hasAttribute('data-handler-attached')) {
+                postCommentBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    console.log('📤 Main post comment button clicked');
+                    postComment();
+                });
+                postCommentBtn.setAttribute('data-handler-attached', 'true');
+                console.log('✅ Main post comment button handler attached');
+            }
+
+            // Comment textarea Enter key
+            const commentTextarea = document.getElementById("commentContent");
+            if (commentTextarea && !commentTextarea.hasAttribute('data-handler-attached')) {
+                commentTextarea.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                        e.preventDefault();
+                        console.log('📤 Ctrl+Enter pressed in main comment textarea');
+                        postComment();
+                    }
+                });
+                commentTextarea.setAttribute('data-handler-attached', 'true');
+                console.log('✅ Main comment textarea handler attached');
+            }
+
+            // All existing comments
+            const comments = document.querySelectorAll('.comment');
+            console.log(`📝 Found ${comments.length} comments to attach handlers`);
+            
+            comments.forEach((comment, index) => {
+                const commentId = comment.dataset.commentId;
+                console.log(`Processing comment ${index + 1}/${comments.length}: ID ${commentId}`);
+                attachCommentEventHandlers(comment);
+            });
+
+            console.log('✅ All event handlers initialized');
+        }
+
+        // ===== SIGNALR AND INITIALIZATION =====
+        
+        // SignalR initialization
+        async function initSignalR() {
+            if (!token) {
+                console.log("⚠️ No token available, SignalR connection not initialized");
+                return;
+            }
+            
+            const backendUrl = "https://localhost:5001";
+            connection = new signalR.HubConnectionBuilder()
+                .withUrl(`${backendUrl}/hubs/news?access_token=${encodeURIComponent(token)}`)
+                .withAutomaticReconnect()
+                .build();
+
+            // SignalR event handlers
+            connection.on("ReceiveComment", function (comment) {
+                console.log("📨 Received new comment via SignalR:", comment);
+                addCommentToUI(comment);
+            });
+
+            connection.on("DeleteComment", function (commentId) {
+                console.log("🗑️ Received comment deletion via SignalR:", commentId);
+                removeCommentFromUI(commentId);
+            });
+
+            connection.on("UpdateLikes", function (data) {
+                console.log("👍 Received like update via SignalR:", data);
+                document.getElementById("likesCount").textContent = data.totalLikes;
+                updateLikeButton(data.isLiked);
+            });
+
+            try {
+                await connection.start();
+                console.log("✅ SignalR Connected");
+                await connection.invoke("JoinPostGroup", postId);
+            } catch (err) {
+                console.error("❌ SignalR connection error:", err);
+                setTimeout(initSignalR, 5000);
+            }
+        }
+
+        // Helper functions
+        function addCommentToUI(comment) {
+            if (!comment || document.querySelector(`.comment[data-comment-id="${comment.commentId}"]`)) {
+                return;
+            }
+            
+            const commentsContainer = document.getElementById("commentsContainer");
+            if (commentsContainer) {
+                const noCommentsMsg = commentsContainer.querySelector("p");
+                if (noCommentsMsg && noCommentsMsg.textContent.includes("Chưa có bình luận")) {
+                    commentsContainer.innerHTML = "";
+                }
+                
+                const commentHTML = createCommentHTML(comment);
+                commentsContainer.insertAdjacentHTML('afterbegin', commentHTML);
+                
+                const newCommentElement = commentsContainer.querySelector(`.comment[data-comment-id="${comment.commentId}"]`);
+                if (newCommentElement) {
+                    attachCommentEventHandlers(newCommentElement);
+                }
+            }
+            
+            updateCommentsCount(1);
+        }
+
+        function createCommentHTML(comment) {
+            const canEdit = comment.authorId === currentUserId;
+            const canDelete = canDeleteComment(comment.authorId);
+            
+            return `
+                <div class="comment mb-4" data-comment-id="${comment.commentId}" data-author-id="${comment.authorId}">
+                    <div class="d-flex">
+                        <div class="me-3">
+                            <img src="${comment.authorPicture || "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSlRM2-AldpZgaraCXCnO5loktGi0wGiNPydQ&s"}" 
+                                 alt="${comment.authorName}" class="rounded-circle" width="40" height="40">
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="comment-content">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <h6 class="mb-0 comment-author">${comment.authorName}</h6>
+                                    <small class="text-muted">${formatDate(comment.createdAt)}</small>
+                                </div>
+                                <div class="mb-2 comment-text">${comment.content.replace(/\n/g, '<br />').replace(/\r\n/g, '<br />')}</div>
+                                <div class="comment-actions">
+                                    ${isAuthenticated ? `<button class="btn btn-sm btn-link p-0 me-3 reply-btn"><i class="far fa-comment-dots"></i> Trả lời</button>` : ''}
+                                    ${canEdit ? `<button class="btn btn-sm btn-link p-0 me-3 edit-btn"><i class="far fa-edit"></i> Sửa</button>` : ''}
+                                    ${canDelete ? `<button class="btn btn-sm btn-link p-0 text-danger delete-btn"><i class="far fa-trash-alt"></i> Xóa</button>` : ''}
+                                </div>
+                            </div>
+                            <div class="reply-container mt-3 d-none">
+                                <textarea class="form-control reply-content" rows="2" placeholder="Viết trả lời của bạn..."></textarea>
+                                <div class="d-flex justify-content-end mt-2">
+                                    <button class="btn btn-sm btn-secondary me-2 cancel-reply-btn">Hủy</button>
+                                    <button class="btn btn-sm btn-primary post-reply-btn">Trả lời</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const vietnamTime = new Date(date.getTime() + (7 * 60 * 60 * 1000));
+            return vietnamTime.toLocaleString("vi-VN", {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: false
+            });
+        }
+
+        function updateLikeButton(liked) {
+            const likeIcon = document.getElementById("likeIcon");
+            const likeText = document.getElementById("likeText");
+            
+            if (liked) {
+                likeIcon.className = "fas fa-thumbs-up me-1";
+                likeText.textContent = "Đã thích";
+            } else {
+                likeIcon.className = "far fa-thumbs-up me-1";
+                likeText.textContent = "Thích";
+            }
+            
+            isLiked = liked;
+        }
+
+        // Like functionality
+        async function toggleLike() {
+            if (!isAuthenticated) {
+                requireLogin();
+                return;
+            }
+
+            try {
+                const response = await fetch("/api/PostLike/toggle", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json; charset=utf-8",
+                        "Accept": "application/json; charset=utf-8",
+                        "Authorization": `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ postId: postId })
+                });
+
+                const data = await response.json();
+                if (!data.isSuccess) {
+                    alert("Lỗi: " + data.message);
+                }
+            } catch (error) {
+                console.error("Error toggling like:", error);
+                alert("Đã xảy ra lỗi khi thích bài viết. Vui lòng thử lại sau.");
+            }
+        }
+
+        // Khởi tạo khi DOM ready
+        document.addEventListener("DOMContentLoaded", function() {
+            console.log("🚀 DOM loaded, starting initialization...");
+            console.log("📊 Authentication status:", isAuthenticated);
+            console.log("👤 Current user:", currentUserId);
+            
+            // Initialize all event handlers
+            initializeAllEventHandlers();
+            
+            // Initialize SignalR if authenticated
+            if (postId && isAuthenticated && token) {
+                initSignalR();
+            } else {
+                console.log("⚠️ SignalR not initialized - missing requirements");
+            }
+            
+            console.log("✅ Initialization complete");
+        });
+    </script>
+}

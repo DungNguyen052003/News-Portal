@@ -1,0 +1,74 @@
+@using FE_News_Project.Models
+@model List<CommentDto>
+
+@foreach (var reply in Model)
+{
+    <div class="comment reply mb-3 bg-light p-3 rounded" data-comment-id="@reply.CommentId" data-author-id="@reply.AuthorId">
+        <div class="d-flex">
+            <div class="me-3">
+                <img src="@(reply.AuthorPicture ?? "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSlRM2-AldpZgaraCXCnO5loktGi0wGiNPydQ&s")" 
+                     alt="@reply.AuthorName" class="rounded-circle comment-avatar" width="32" height="32">
+            </div>
+            <div class="flex-grow-1">
+                <div class="comment-content">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <h6 class="mb-0 comment-author text-primary">@reply.AuthorName</h6>
+                        <small class="text-muted comment-date">@reply.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</small>
+                    </div>
+                    <div class="mb-2 comment-text">@Html.Raw(reply.Content.Replace("\r\n", "<br />").Replace("\n", "<br />").Replace("\r", "<br />"))</div>
+                    <div class="comment-actions">
+                        @inject FE_News_Project.Services.AuthService AuthService
+                        @if (AuthService.IsAuthenticated())
+                        {
+                            <button class="btn btn-sm btn-link p-0 me-3 reply-btn">
+                                <i class="far fa-comment-dots"></i> Trả lời
+                            </button>
+                        }
+                        @if (reply.AuthorId == User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value && AuthService.IsAuthenticated())
+                        {
+                            <button class="btn btn-sm btn-link p-0 me-3 edit-btn">
+                                <i class="far fa-edit"></i> Sửa
+                            </button>
+                        }
+                        @{
+                            var postAuthorId = Context.Items["PostAuthorId"]?.ToString() ?? "";
+                        }
+                        @if (AuthService.IsAuthenticated() && AuthService.CanDeleteComment(reply.AuthorId, postAuthorId))
+                        {
+                            <button class="btn btn-sm btn-link p-0 text-danger delete-btn">
+                                <i class="far fa-trash-alt"></i> Xóa
+                            </button>
+                        }
+                    </div>
+                </div>
+                <div class="reply-container mt-3 d-none">
+                    <form class="reply-form" method="post" style="display: none;">
+                        <input type="hidden" name="PostId" value="@ViewBag.PostId" />
+                        <input type="hidden" name="Content" class="reply-hidden-content" />
+                        <input type="hidden" name="ParentCommentId" value="@reply.CommentId" />
+                    </form>
+                    <textarea class="form-control reply-content" rows="2" placeholder="Viết trả lời của bạn..."></textarea>
+                    <div class="d-flex justify-content-end mt-2">
+                        <button class="btn btn-sm btn-secondary me-2 cancel-reply-btn">Hủy</button>
+                        <button class="btn btn-sm btn-primary post-reply-btn">Trả lời</button>
+                    </div>
+                </div>
+                <div class="edit-container mt-3 d-none">
+                    <textarea class="form-control edit-content" rows="2">@reply.Content</textarea>
+                    <div class="d-flex justify-content-end mt-2">
+                        <button class="btn btn-sm btn-secondary me-2 cancel-edit-btn">Hủy</button>
+                        <button class="btn btn-sm btn-primary save-edit-btn">Lưu</button>
+                    </div>
+                </div>
+                
+                @* Nested replies - recursive call *@
+                @if (reply.Replies != null && reply.Replies.Any())
+                {
+                    <div class="replies-container mt-3 ps-4 border-start border-2 border-secondary">
+                        @await Html.PartialAsync("_CommentReplies", reply.Replies)
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}

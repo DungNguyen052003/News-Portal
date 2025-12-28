@@ -1,0 +1,160 @@
+@page
+@model FE_News_Project.Pages.IndexModel
+@using FE_News_Project.Services
+@inject AuthService AuthService
+@{
+    ViewData["Title"] = "Trang chủ";
+}
+
+<div class="container-fluid">
+    @if (AuthService.IsAuthenticated())
+    {
+        <div class="create-post-card mb-4">
+            <a href="/Posts/Create" class="text-decoration-none text-dark">
+                <div class="d-flex align-items-center">
+                    <div class="rounded-circle bg-light d-flex align-items-center justify-content-center me-2" style="width: 40px; height: 40px;">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="input-group">
+                        <span>Bạn đang nghĩ gì?</span>
+                    </div>
+                </div>
+            </a>
+            <div class="post-actions mt-3">
+                <button class="btn">
+                    <i class="fas fa-image text-success"></i> Ảnh
+                </button>
+                <button class="btn">
+                    <i class="fas fa-video text-danger"></i> Video
+                </button>
+                <button class="btn">
+                    <i class="far fa-smile text-warning"></i> Cảm xúc
+                </button>
+            </div>
+        </div>
+    }
+
+    @if (!Model.Posts.Any())
+    {
+        <div class="alert alert-info">
+            <p>Không có bài viết nào phù hợp với tiêu chí tìm kiếm.</p>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4" id="postContainer">
+            @foreach (var post in Model.Posts)
+            {
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header bg-white p-3">
+                            <div class="d-flex align-items-center">
+                                <div class="rounded-circle bg-light d-flex align-items-center justify-content-center me-2" style="width: 40px; height: 40px;">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-bold">@post.AuthorName</div>
+                                    <div class="text-muted small">
+                                        <i class="far fa-clock me-1"></i> @post.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+                                        <span class="ms-2">
+                                            <i class="fas fa-globe"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card-body p-3">
+                            <h5 class="card-title">@post.Title</h5>
+                            
+                            <div class="mb-2">
+                                <span class="badge bg-primary me-1">@post.CategoryName</span>
+                                @foreach (var tag in post.Tags.Take(3))
+                                {
+                                    <span class="badge bg-secondary me-1">@tag.Name</span>
+                                }
+                            </div>
+                        </div>
+                        
+                        @if (post.ImageUrls != null && post.ImageUrls.Any())
+                        {
+                            <img src="@post.ImageUrls.First()" class="card-img" alt="@post.Title">
+                        }
+                        
+                        <div class="card-footer bg-white p-2">
+                            <div class="d-flex justify-content-between align-items-center text-muted small px-2 py-1">
+                                <div>
+                                    <i class="far fa-thumbs-up me-1"></i> <span class="likes-count" data-post-id="@post.PostId">@post.LikesCount</span>
+                                    <i class="far fa-comment ms-3 me-1"></i> @post.CommentsCount
+                                </div>
+                                <div>
+                                    <i class="fas fa-share me-1"></i> Chia sẻ
+                                </div>
+                            </div>
+                            
+                            <hr class="my-1">
+                            
+                            <div class="post-actions">
+                                <button class="btn like-button" data-post-id="@post.PostId">
+                                    <i class="far fa-thumbs-up"></i> Thích
+                                </button>
+                                <a href="/Posts/Details?id=@post.Id#comments" class="btn">
+                                    <i class="far fa-comment"></i> Bình luận
+                                </a>
+                                <a href="/Posts/Details?id=@post.Id" class="btn">
+                                    <i class="far fa-eye"></i> Xem chi tiết
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Xử lý nút like
+            const likeButtons = document.querySelectorAll('.like-button');
+            likeButtons.forEach(button => {
+                button.addEventListener('click', async function() {
+                    const postId = this.getAttribute('data-post-id');
+                    try {
+                        const response = await fetch('/api/PostLike/toggle', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({ postId: parseInt(postId) })
+                        });
+                        
+                        if (response.ok) {
+                            const data = await response.json();
+                            // Cập nhật số lượng like
+                            const likesCountElement = document.querySelector(`.likes-count[data-post-id="${postId}"]`);
+                            if (likesCountElement) {
+                                likesCountElement.textContent = data.totalLikes;
+                            }
+                            
+                            // Thay đổi trạng thái nút like
+                            const icon = this.querySelector('i');
+                            if (data.isLiked) {
+                                icon.classList.remove('far');
+                                icon.classList.add('fas');
+                                this.classList.add('text-primary');
+                            } else {
+                                icon.classList.remove('fas');
+                                icon.classList.add('far');
+                                this.classList.remove('text-primary');
+                            }
+                        }
+                    } catch (error) {
+                        console.error('Error toggling like:', error);
+                    }
+                });
+            });
+        });
+    </script>
+} 

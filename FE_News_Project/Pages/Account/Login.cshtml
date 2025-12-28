@@ -1,0 +1,135 @@
+@page
+@model FE_News_Project.Pages.Account.LoginModel
+@{
+    ViewData["Title"] = "Đăng nhập";
+    ViewData["ShowSidebar"] = false;
+}
+
+<div class="container mt-5">
+    <div class="row align-items-center">
+        <div class="col-lg-6 mb-4 mb-lg-0">
+            <div class="text-center text-lg-start">
+                <h1 class="text-primary mb-4" style="font-size: 3.5rem; font-weight: 700;">PRN232 News</h1>
+                <p class="lead mb-0" style="font-size: 1.5rem; color: #1c1e21;">
+                    Kết nối với tin tức, chia sẻ những gì bạn quan tâm và theo dõi những chủ đề bạn yêu thích.
+                </p>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card border-0 shadow rounded-lg">
+                <div class="card-body p-4 p-md-5">
+                    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="fas fa-exclamation-circle me-2"></i> @Model.ErrorMessage
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrEmpty(Model.SuccessMessage))
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            <i class="fas fa-check-circle me-2"></i> @Model.SuccessMessage
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+                    <form method="post">
+                        <input type="hidden" id="googleClientId" value="@ViewData["GoogleClientId"]" />
+                        @Html.AntiForgeryToken()
+                        <div class="mb-3">
+                            <input asp-for="Input.Email" class="form-control form-control-lg" placeholder="Email" />
+                            <span asp-validation-for="Input.Email" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <input asp-for="Input.Password" class="form-control form-control-lg" placeholder="Mật khẩu" />
+                            <span asp-validation-for="Input.Password" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3 form-check">
+                            <input asp-for="Input.RememberMe" class="form-check-input" />
+                            <label asp-for="Input.RememberMe" class="form-check-label">Ghi nhớ đăng nhập</label>
+                        </div>
+                        <div class="d-grid gap-2 mb-3">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                Đăng nhập
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="text-center my-3">
+                        <span class="divider-text">hoặc</span>
+                    </div>
+
+                    <div class="d-grid gap-2 mb-3">
+                        <div id="googleSignInButton" class="d-grid"></div>
+                        <div id="customGoogleButton" class="d-none">
+                            <a href="#" class="btn btn-outline-secondary btn-lg w-100 d-flex align-items-center justify-content-center" onclick="handleCustomGoogleLogin()">
+                                <img src="https://developers.google.com/identity/images/g-logo.png" alt="Google logo" style="width: 20px; height: 20px; margin-right: 10px;">
+                                Đăng nhập với Google
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="text-center mt-4">
+                        <a href="#" class="text-decoration-none">Quên mật khẩu?</a>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <div class="text-center">
+                        <a asp-page="./Register" class="btn btn-success btn-lg px-5">
+                            Tạo tài khoản mới
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <style>
+        body {
+            background-color: #f0f2f5;
+        }
+        
+        .divider-text {
+            position: relative;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        .divider-text:before,
+        .divider-text:after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            width: 45%;
+            border-top: 1px solid #ddd;
+        }
+        .divider-text:before {
+            left: 0;
+        }
+        .divider-text:after {
+            right: 0;
+        }
+    </style>
+    <script>
+        // Hiển thị nút Google tùy chỉnh nếu thư viện Google không tải được sau 3 giây
+        setTimeout(function() {
+            if (typeof google === 'undefined' || !document.querySelector('#googleSignInButton iframe')) {
+                document.getElementById('customGoogleButton').classList.remove('d-none');
+            }
+        }, 3000);
+
+        function handleCustomGoogleLogin() {
+            // Chuyển hướng đến trang đăng nhập Google
+            const clientId = document.getElementById('googleClientId').value;
+            const redirectUri = encodeURIComponent(window.location.origin + '/Account/GoogleCallback');
+            const scope = encodeURIComponent('email profile');
+            const responseType = 'code';
+            const authUrl = `https://accounts.google.com/o/oauth2/auth?client_id=${clientId}&redirect_uri=${redirectUri}&scope=${scope}&response_type=${responseType}`;
+            window.location.href = authUrl;
+        }
+    </script>
+} 

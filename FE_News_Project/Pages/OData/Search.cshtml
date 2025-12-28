@@ -1,0 +1,287 @@
+@page
+@model FE_News_Project.Pages.OData.SearchModel
+@{
+    ViewData["Title"] = "Kết quả tìm kiếm nâng cao";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-8 col-lg-9">
+            <h1 class="mb-4">Kết quả tìm kiếm nâng cao</h1>
+            
+            @if (Model.SearchQuery != null)
+            {
+                <div class="alert alert-info">
+                    <h5>Điều kiện tìm kiếm:</h5>
+                    <ul class="mb-0">
+                        @if (!string.IsNullOrEmpty(Model.SearchQuery.SearchTerm))
+                        {
+                            <li>Từ khóa: <strong>@Model.SearchQuery.SearchTerm</strong></li>
+                        }
+                        @if (Model.SearchQuery.CategoryId.HasValue && Model.CategoryName != null)
+                        {
+                            <li>Danh mục: <strong>@Model.CategoryName</strong></li>
+                        }
+                        @if (Model.SearchQuery.TagIds != null && Model.SearchQuery.TagIds.Any())
+                        {
+                            <li>
+                                Thẻ: 
+                                @foreach (var tagId in Model.SearchQuery.TagIds)
+                                {
+                                    var tag = Model.Tags.FirstOrDefault(t => t.TagId.ToString() == tagId);
+                                    if (tag != null)
+                                    {
+                                        <span class="badge bg-secondary me-1">@tag.Name</span>
+                                    }
+                                }
+                            </li>
+                        }
+                        @if (Model.SearchQuery.FromDate.HasValue)
+                        {
+                            <li>Từ ngày: <strong>@Model.SearchQuery.FromDate.Value.ToString("dd/MM/yyyy")</strong></li>
+                        }
+                        @if (Model.SearchQuery.ToDate.HasValue)
+                        {
+                            <li>Đến ngày: <strong>@Model.SearchQuery.ToDate.Value.ToString("dd/MM/yyyy")</strong></li>
+                        }
+                        <li>Sắp xếp theo: <strong>@Model.GetOrderByText()</strong></li>
+                    </ul>
+                </div>
+            }
+            
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <a href="/" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i> Quay lại trang chủ
+                </a>
+                <div>
+                    <span class="text-muted">Tìm thấy @Model.TotalItems kết quả</span>
+                </div>
+            </div>
+
+            @if (Model.Posts != null && Model.Posts.Any())
+            {
+                <div class="row">
+                    @foreach (var post in Model.Posts)
+                    {
+                        <div class="col-md-6 col-lg-4 mb-4">
+                            <div class="card h-100 shadow-sm">
+                                @if (!string.IsNullOrEmpty(post.DefaultImageUrl))
+                                {
+                                    <img src="@post.DefaultImageUrl" class="card-img-top" alt="@post.Title" style="height: 200px; object-fit: cover;">
+                                }
+                                else
+                                {
+                                    <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                                        <i class="fas fa-newspaper fa-3x text-muted"></i>
+                                    </div>
+                                }
+                                <div class="card-body">
+                                    <h5 class="card-title">@post.Title</h5>
+                                    <p class="card-text text-muted small">
+                                        <i class="fas fa-user me-1"></i> @post.AuthorName
+                                        <span class="mx-2">|</span>
+                                        <i class="fas fa-calendar me-1"></i> @post.CreatedAt.ToString("dd/MM/yyyy")
+                                    </p>
+                                    <div class="mb-2">
+                                        <span class="badge bg-primary me-1">@post.CategoryName</span>
+                                        @if (post.Tags != null)
+                                        {
+                                            foreach (var tag in post.Tags.Take(3))
+                                            {
+                                                <span class="badge bg-secondary me-1">@tag.Name</span>
+                                            }
+                                            @if (post.Tags.Count > 3)
+                                            {
+                                                <span class="badge bg-light text-dark">+@(post.Tags.Count - 3)</span>
+                                            }
+                                        }
+                                    </div>
+                                    <a href="/Posts/Details?id=@post.PostId" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-eye me-1"></i> Xem chi tiết
+                                    </a>
+                                </div>
+                                <div class="card-footer bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <i class="fas fa-thumbs-up text-primary me-1"></i> @post.LikesCount
+                                        </div>
+                                        <div>
+                                            <i class="fas fa-comment text-primary me-1"></i> @post.CommentsCount
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+                
+                @if (Model.TotalPages > 1)
+                {
+                    <nav aria-label="Page navigation">
+                        <ul class="pagination justify-content-center">
+                            @if (Model.CurrentPage > 1)
+                            {
+                                <li class="page-item">
+                                    <a class="page-link" href="@Model.GetPageUrl(Model.CurrentPage - 1)" aria-label="Previous">
+                                        <span aria-hidden="true">&laquo;</span>
+                                    </a>
+                                </li>
+                            }
+                            else
+                            {
+                                <li class="page-item disabled">
+                                    <span class="page-link">&laquo;</span>
+                                </li>
+                            }
+                            
+                            @{
+                                int startPage = Math.Max(1, Model.CurrentPage - 2);
+                                int endPage = Math.Min(Model.TotalPages, startPage + 4);
+                                
+                                if (endPage - startPage < 4 && startPage > 1)
+                                {
+                                    startPage = Math.Max(1, endPage - 4);
+                                }
+                            }
+                            
+                            @if (startPage > 1)
+                            {
+                                <li class="page-item">
+                                    <a class="page-link" href="@Model.GetPageUrl(1)">1</a>
+                                </li>
+                                @if (startPage > 2)
+                                {
+                                    <li class="page-item disabled">
+                                        <span class="page-link">...</span>
+                                    </li>
+                                }
+                            }
+                            
+                            @for (int i = startPage; i <= endPage; i++)
+                            {
+                                <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+                                    <a class="page-link" href="@Model.GetPageUrl(i)">@i</a>
+                                </li>
+                            }
+                            
+                            @if (endPage < Model.TotalPages)
+                            {
+                                @if (endPage < Model.TotalPages - 1)
+                                {
+                                    <li class="page-item disabled">
+                                        <span class="page-link">...</span>
+                                    </li>
+                                }
+                                <li class="page-item">
+                                    <a class="page-link" href="@Model.GetPageUrl(Model.TotalPages)">@Model.TotalPages</a>
+                                </li>
+                            }
+                            
+                            @if (Model.CurrentPage < Model.TotalPages)
+                            {
+                                <li class="page-item">
+                                    <a class="page-link" href="@Model.GetPageUrl(Model.CurrentPage + 1)" aria-label="Next">
+                                        <span aria-hidden="true">&raquo;</span>
+                                    </a>
+                                </li>
+                            }
+                            else
+                            {
+                                <li class="page-item disabled">
+                                    <span class="page-link">&raquo;</span>
+                                </li>
+                            }
+                        </ul>
+                    </nav>
+                }
+            }
+            else
+            {
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i> Không tìm thấy bài viết nào phù hợp với điều kiện tìm kiếm.
+                </div>
+            }
+        </div>
+        
+        <div class="col-md-4 col-lg-3">
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-filter me-2"></i> Bộ lọc</h5>
+                </div>
+                <div class="card-body">
+                    <form method="get" action="/OData/Search">
+                        <div class="mb-3">
+                            <label for="searchTerm" class="form-label">Từ khóa</label>
+                            <input type="text" class="form-control" id="searchTerm" name="searchTerm" value="@Model.SearchQuery.SearchTerm">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="categoryId" class="form-label">Danh mục</label>
+                            <select class="form-select" id="categoryId" name="categoryId">
+                                <option value="">Tất cả</option>
+                                @foreach (var category in Model.Categories)
+                                {
+                                    <option value="@category.CategoryId" selected="@(Model.SearchQuery.CategoryId.HasValue && Model.SearchQuery.CategoryId.Value == category.CategoryId)">@category.Name</option>
+                                }
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Thẻ</label>
+                            <div class="border rounded p-2" style="max-height: 150px; overflow-y: auto;">
+                                @foreach (var tag in Model.Tags)
+                                {
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="tagIds" 
+                                               value="@tag.TagId" id="tag-@tag.TagId" checked="@(Model.SearchQuery.TagIds != null && Model.SearchQuery.TagIds.Contains(tag.TagId.ToString()))">
+                                        <label class="form-check-label" for="tag-@tag.TagId">@tag.Name</label>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="fromDate" class="form-label">Từ ngày</label>
+                            <input type="date" class="form-control" id="fromDate" name="fromDate" 
+                                   value="@(Model.SearchQuery.FromDate.HasValue ? Model.SearchQuery.FromDate.Value.ToString("yyyy-MM-dd") : "")">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="toDate" class="form-label">Đến ngày</label>
+                            <input type="date" class="form-control" id="toDate" name="toDate" 
+                                   value="@(Model.SearchQuery.ToDate.HasValue ? Model.SearchQuery.ToDate.Value.ToString("yyyy-MM-dd") : "")">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Sắp xếp theo</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="orderBy" id="orderByNewest" 
+                                       value="newest" @(Model.SearchQuery.OrderBy == "newest" ? "checked" : "")>
+                                <label class="form-check-label" for="orderByNewest">Mới nhất</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="orderBy" id="orderByOldest" 
+                                       value="oldest" @(Model.SearchQuery.OrderBy == "oldest" ? "checked" : "")>
+                                <label class="form-check-label" for="orderByOldest">Cũ nhất</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="orderBy" id="orderByTitle" 
+                                       value="title" @(Model.SearchQuery.OrderBy == "title" ? "checked" : "")>
+                                <label class="form-check-label" for="orderByTitle">Tiêu đề (A-Z)</label>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search me-2"></i> Tìm kiếm
+                            </button>
+                            <a href="/OData/Search" class="btn btn-outline-secondary">
+                                <i class="fas fa-times me-2"></i> Xóa bộ lọc
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div> 

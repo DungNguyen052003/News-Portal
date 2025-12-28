@@ -1,0 +1,232 @@
+@page
+@model FE_News_Project.Pages.Admin.Posts.IndexModel
+@{
+    ViewData["Title"] = "Quản lý bài viết";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Quản lý bài viết</h2>
+        <div>
+            <a href="/Posts/Create" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Tạo bài viết mới
+            </a>
+            <a href="/Admin" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </div>
+
+    <!-- Success/Error Messages -->
+    @if (!string.IsNullOrEmpty(Model.SuccessMessage))
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle"></i> @Model.SuccessMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle"></i> @Model.ErrorMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    
+
+    <!-- Posts Table -->
+    <div class="card">
+        <div class="card-body">
+            @if (Model.PostList?.Posts?.Any() == true)
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Ảnh</th>
+                                <th>Tiêu đề</th>
+                                <th>Tác giả</th>
+                                <th>Danh mục</th>
+                                <th>Trạng thái</th>
+                                <th>Ngày tạo</th>
+                                <th>Lượt thích</th>
+                                <th>Bình luận</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var post in Model.PostList.Posts)
+                            {
+                                <tr>
+                                    <td>
+                                        @if (post.DefaultImage != null && !string.IsNullOrEmpty(post.DefaultImage.ImageUrl))
+                                        {
+                                            <img src="@post.DefaultImage.ImageUrl" alt="@post.Title" class="img-thumbnail" style="width: 60px; height: 60px; object-fit: cover;">
+                                        }
+                                        else
+                                        {
+                                            <div class="bg-light d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                                                <i class="fas fa-image text-muted"></i>
+                                            </div>
+                                        }
+                                    </td>
+                                    <td>
+                                        <div>
+                                            <a href="/Posts/Details?id=@post.PostId" class="text-decoration-none fw-bold">
+                                                @post.Title
+                                            </a>
+                                        </div>
+                                    </td>
+                                    <td>@post.AuthorName</td>
+                                    <td>
+                                        <span class="badge bg-secondary">@post.CategoryName</span>
+                                    </td>
+                                    <td>
+                                        @if (post.IsPublished)
+                                        {
+                                            <span class="badge bg-success">
+                                                <i class="fas fa-check"></i> Xuất bản
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning">
+                                                <i class="fas fa-times"></i> Không xuất bản
+                                            </span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <div>@post.CreatedAt.ToString("dd/MM/yyyy")</div>
+                                        <div class="text-muted small">@post.CreatedAt.ToString("HH:mm")</div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">
+                                            <i class="fas fa-heart"></i> @post.LikesCount
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-primary">
+                                            <i class="fas fa-comment"></i> @post.CommentsCount
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <!-- View Button -->
+                                            <a href="/Posts/Details?id=@post.PostId" class="btn btn-sm btn-outline-info" title="Xem">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            
+                                            <!-- Edit Button -->
+                                            <a href="/Posts/Edit?id=@post.PostId" class="btn btn-sm btn-outline-primary" title="Chỉnh sửa">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            
+                                            <!-- Toggle Publish Status Button -->
+                                            <form method="post" class="d-inline" asp-page-handler="TogglePublish" asp-route-postId="@post.PostId" 
+                                                  onsubmit="return confirm('@(post.IsPublished ? "Bạn có chắc chắn muốn ẩn bài viết này?" : "Bạn có chắc chắn muốn xuất bản bài viết này?")')">
+                                                <button type="submit" class="btn btn-sm @(post.IsPublished ? "btn-outline-warning" : "btn-outline-success")" 
+                                                        title="@(post.IsPublished ? "Ẩn bài viết" : "Xuất bản")">
+                                                    <i class="fas @(post.IsPublished ? "fa-eye-slash" : "fa-eye")"></i>
+                                                </button>
+                                            </form>
+                                            
+                                            <!-- Delete Button -->
+                                            <form method="post" class="d-inline" asp-page-handler="Delete" asp-route-postId="@post.PostId" 
+                                                  onsubmit="return confirm('Bạn có chắc chắn muốn xóa bài viết này? Thao tác này không thể hoàn tác.')">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                @if (Model.PostList.TotalPages > 1)
+                {
+                    <nav aria-label="Phân trang bài viết" class="mt-4">
+                        <ul class="pagination justify-content-center">
+                            @if (Model.PostList.CurrentPage > 1)
+                            {
+                                <li class="page-item">
+                                    <a class="page-link" href="?SearchTerm=@Model.SearchTerm&CategoryId=@Model.CategoryId&Status=@Model.Status&PageNumber=@(Model.PostList.CurrentPage - 1)">
+                                        <i class="fas fa-chevron-left"></i> Trước
+                                    </a>
+                                </li>
+                            }
+
+                            @for (int i = Math.Max(1, Model.PostList.CurrentPage - 2); i <= Math.Min(Model.PostList.TotalPages, Model.PostList.CurrentPage + 2); i++)
+                            {
+                                <li class="page-item @(i == Model.PostList.CurrentPage ? "active" : "")">
+                                    <a class="page-link" href="?SearchTerm=@Model.SearchTerm&CategoryId=@Model.CategoryId&Status=@Model.Status&PageNumber=@i">@i</a>
+                                </li>
+                            }
+
+                            @if (Model.PostList.CurrentPage < Model.PostList.TotalPages)
+                            {
+                                <li class="page-item">
+                                    <a class="page-link" href="?SearchTerm=@Model.SearchTerm&CategoryId=@Model.CategoryId&Status=@Model.Status&PageNumber=@(Model.PostList.CurrentPage + 1)">
+                                        Sau <i class="fas fa-chevron-right"></i>
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    </nav>
+                }
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-newspaper fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">Không tìm thấy bài viết nào</h5>
+                    <p class="text-muted">Thử thay đổi bộ lọc hoặc <a href="/Posts/Create">tạo bài viết mới</a>.</p>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Statistics -->
+    @if (Model.PostList?.Posts?.Any() == true)
+    {
+        <div class="row mt-4">
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h5 class="card-title">Tổng bài viết</h5>
+                        <h3 class="text-primary">@Model.PostList.TotalItems</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h5 class="card-title">Đã xuất bản</h5>
+                        <h3 class="text-success">@Model.PostList.Posts.Count(p => p.IsPublished)</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h5 class="card-title">Bản nháp</h5>
+                        <h3 class="text-warning">@Model.PostList.Posts.Count(p => !p.IsPublished)</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h5 class="card-title">Tổng lượt thích</h5>
+                        <h3 class="text-info">@Model.PostList.Posts.Sum(p => p.LikesCount)</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
